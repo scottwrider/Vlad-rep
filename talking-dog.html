@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Talking Dog</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #a8edea, #fed6e3);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    h1 {
+      font-size: 2rem;
+      color: #4a3728;
+      margin-bottom: 24px;
+      text-shadow: 1px 1px 0 #fff8;
+    }
+
+    .scene {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    /* Speech bubble */
+    .bubble {
+      background: white;
+      border-radius: 20px;
+      padding: 14px 20px;
+      max-width: 320px;
+      min-height: 56px;
+      font-size: 1.1rem;
+      color: #333;
+      box-shadow: 0 4px 12px #0002;
+      text-align: center;
+      position: relative;
+      transition: opacity 0.3s;
+    }
+    .bubble::after {
+      content: '';
+      position: absolute;
+      bottom: -18px;
+      left: 50%;
+      transform: translateX(-50%);
+      border: 10px solid transparent;
+      border-top-color: white;
+    }
+
+    /* Dog SVG */
+    .dog-wrap {
+      cursor: pointer;
+      transition: transform 0.15s;
+      user-select: none;
+    }
+    .dog-wrap:hover { transform: scale(1.05); }
+    .dog-wrap:active { transform: scale(0.97); }
+
+    .dog-wrap svg {
+      width: 200px;
+      height: 200px;
+      filter: drop-shadow(0 6px 12px #0003);
+    }
+
+    /* Ear wiggle */
+    @keyframes wiggle-left {
+      0%,100% { transform: rotate(0deg); }
+      25% { transform: rotate(-18deg); }
+      75% { transform: rotate(8deg); }
+    }
+    @keyframes wiggle-right {
+      0%,100% { transform: rotate(0deg); }
+      25% { transform: rotate(18deg); }
+      75% { transform: rotate(-8deg); }
+    }
+    .ear-left  { transform-origin: 68px 62px; }
+    .ear-right { transform-origin: 132px 62px; }
+    .talking .ear-left  { animation: wiggle-left  0.5s ease-in-out; }
+    .talking .ear-right { animation: wiggle-right 0.5s ease-in-out; }
+
+    /* Tail wag */
+    @keyframes wag {
+      0%,100% { transform: rotate(0deg); }
+      25% { transform: rotate(30deg); }
+      75% { transform: rotate(-20deg); }
+    }
+    .tail { transform-origin: 60px 148px; }
+    .talking .tail { animation: wag 0.4s ease-in-out 3; }
+
+    /* Mouth open/close */
+    .mouth-closed { display: block; }
+    .mouth-open   { display: none; }
+    .talking .mouth-closed { display: none; }
+    .talking .mouth-open   { display: block; }
+
+    /* Controls */
+    .controls {
+      display: flex;
+      gap: 10px;
+      margin-top: 18px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    button {
+      background: #4a3728;
+      color: white;
+      border: none;
+      border-radius: 24px;
+      padding: 10px 22px;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+      box-shadow: 0 3px 8px #0002;
+    }
+    button:hover  { background: #6b5244; }
+    button:active { transform: scale(0.96); }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    input[type=text] {
+      border: 2px solid #ccc;
+      border-radius: 24px;
+      padding: 9px 18px;
+      font-size: 0.95rem;
+      outline: none;
+      width: 220px;
+      transition: border-color 0.2s;
+    }
+    input[type=text]:focus { border-color: #4a3728; }
+
+    .voice-select {
+      margin-top: 8px;
+      font-size: 0.85rem;
+      color: #666;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    select {
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      padding: 3px 8px;
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+
+<h1>🐾 Ella the Talking Dog</h1>
+
+<div class="scene">
+  <div class="bubble" id="bubble">Click me to speak!</div>
+
+  <div class="dog-wrap" id="dog" onclick="randomBark()">
+    <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+      <!-- Tail -->
+      <ellipse class="tail" cx="42" cy="158" rx="10" ry="26" fill="#c8884a" transform="rotate(-30,60,148)"/>
+
+      <!-- Body -->
+      <ellipse cx="100" cy="155" rx="58" ry="42" fill="#d4944e"/>
+
+      <!-- Belly patch -->
+      <ellipse cx="100" cy="162" rx="34" ry="26" fill="#f5d9a8"/>
+
+      <!-- Head -->
+      <ellipse cx="100" cy="90" rx="48" ry="44" fill="#d4944e"/>
+
+      <!-- Left ear -->
+      <ellipse class="ear-left" cx="68" cy="58" rx="18" ry="28" fill="#b8732f" transform="rotate(-15,68,62)"/>
+
+      <!-- Right ear -->
+      <ellipse class="ear-right" cx="132" cy="58" rx="18" ry="28" fill="#b8732f" transform="rotate(15,132,62)"/>
+
+      <!-- Snout -->
+      <ellipse cx="100" cy="105" rx="26" ry="20" fill="#f5d9a8"/>
+
+      <!-- Nose -->
+      <ellipse cx="100" cy="97" rx="10" ry="7" fill="#2c1a0e"/>
+
+      <!-- Nose shine -->
+      <ellipse cx="96" cy="94" rx="3" ry="2" fill="#ffffff88"/>
+
+      <!-- Eyes -->
+      <circle cx="82"  cy="82" r="10" fill="white"/>
+      <circle cx="118" cy="82" r="10" fill="white"/>
+      <circle cx="84"  cy="83" r="6"  fill="#2c1a0e"/>
+      <circle cx="120" cy="83" r="6"  fill="#2c1a0e"/>
+      <circle cx="85"  cy="81" r="2"  fill="white"/>
+      <circle cx="121" cy="81" r="2"  fill="white"/>
+
+      <!-- Mouth closed -->
+      <path class="mouth-closed" d="M88 113 Q100 122 112 113" stroke="#7a4a2a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+
+      <!-- Mouth open (happy panting) -->
+      <path class="mouth-open" d="M86 111 Q100 124 114 111" stroke="#7a4a2a" stroke-width="2.5" fill="#e87070" stroke-linecap="round"/>
+      <ellipse class="mouth-open" cx="100" cy="118" rx="12" ry="8" fill="#e87070"/>
+      <!-- Tongue -->
+      <ellipse class="mouth-open" cx="100" cy="122" rx="8" ry="9" fill="#e05070"/>
+      <line  class="mouth-open" x1="100" y1="114" x2="100" y2="130" stroke="#c03050" stroke-width="1.5"/>
+
+      <!-- Paws -->
+      <ellipse cx="72"  cy="192" rx="18" ry="10" fill="#c8884a"/>
+      <ellipse cx="128" cy="192" rx="18" ry="10" fill="#c8884a"/>
+    </svg>
+  </div>
+
+  <div class="controls">
+    <button onclick="randomBark()">🐕 Random Bark</button>
+    <button onclick="doTrick()">🎾 Do a Trick</button>
+    <button onclick="sing()">🎵 Sing</button>
+  </div>
+
+  <div class="input-row">
+    <input type="text" id="customText" placeholder="Type something..." onkeydown="if(event.key==='Enter') speakCustom()"/>
+    <button onclick="speakCustom()">Speak</button>
+  </div>
+
+  <div class="voice-select">
+    <label for="voiceSelect">Voice:</label>
+    <select id="voiceSelect"></select>
+    <label>Speed:
+      <input type="range" id="rateRange" min="0.5" max="2" step="0.1" value="1.1" style="width:80px">
+    </label>
+  </div>
+</div>
+
+<script>
+  const dog    = document.getElementById('dog');
+  const bubble = document.getElementById('bubble');
+  let talkTimer = null;
+  let voices = [];
+
+  const barks = [
+    "Woof woof! I am a very good boy!",
+    "Have you seen my ball? I lost my ball.",
+    "Did someone say W-A-L-K?!",
+    "I love you SO much. Have I mentioned that? I love you.",
+    "The mailman came again. I handled it.",
+    "Squirrel!!",
+    "I would like a treat. I have been sitting very nicely.",
+    "Belly rubs? Please?",
+    "This is my stick. There are many like it, but this one is mine.",
+    "I heard the fridge open from three rooms away.",
+    "Sorry I ate your shoe. It smelled amazing.",
+    "If you're sad, I can sit on you. That helps.",
+  ];
+
+  const tricks = [
+    "Watch this! *spins in a circle* Did you see that? Did you SEE THAT?",
+    "I can shake hands. Ready? *extends paw* Very professional.",
+    "Okay okay — STAY. ...I am staying. ...Still staying. ...CAN I MOVE YET?",
+    "*rolls over* Ta-daaaa! Treat please.",
+    "I have mastered the art of looking cute. Observe. ...Well?",
+  ];
+
+  const songs = [
+    "Bark bark bark, bark bark bark bark... 🎵 (I only know one song)",
+    "🎵 Who's a good boy, who's a good boy, it is meeeee 🎵",
+    "🎵 Bork bork bork bork bork bork bork bork BORK 🎵",
+  ];
+
+  function populateVoices() {
+    voices = speechSynthesis.getVoices();
+    const sel = document.getElementById('voiceSelect');
+    sel.innerHTML = '';
+    voices.forEach((v, i) => {
+      const opt = document.createElement('option');
+      opt.value = i;
+      opt.textContent = `${v.name} (${v.lang})`;
+      sel.appendChild(opt);
+    });
+  }
+
+  speechSynthesis.onvoiceschanged = populateVoices;
+  populateVoices();
+
+  function speak(text) {
+    bubble.textContent = text;
+    dog.classList.add('talking');
+
+    speechSynthesis.cancel();
+    const utt = new SpeechSynthesisUtterance(text);
+    const sel = document.getElementById('voiceSelect');
+    if (voices[sel.value]) utt.voice = voices[sel.value];
+    utt.rate  = parseFloat(document.getElementById('rateRange').value);
+    utt.pitch = 1.4;
+    speechSynthesis.speak(utt);
+
+    if (talkTimer) clearTimeout(talkTimer);
+    talkTimer = setTimeout(() => dog.classList.remove('talking'), Math.max(1800, text.length * 60));
+  }
+
+  function randomBark() { speak(barks[Math.floor(Math.random() * barks.length)]); }
+  function doTrick()    { speak(tricks[Math.floor(Math.random() * tricks.length)]); }
+  function sing()       { speak(songs[Math.floor(Math.random() * songs.length)]); }
+
+  function speakCustom() {
+    const val = document.getElementById('customText').value.trim();
+    if (val) { speak(val); document.getElementById('customText').value = ''; }
+  }
+</script>
+</body>
+</html>
